@@ -1,0 +1,15 @@
+# Text is stored with LF; Windows-only scripts check out with CRLF.
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell scripts run through `sh` (also on Windows, via Git for Windows): a CR breaks them.
+*.sh text eol=lf
+mods/**/fetch-icon text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.gif binary
