@@ -80,7 +80,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
-          $found = Invoke-ScriptAnalyzer -Path scripts/windows, tests/install -Recurse -Severity Error, Warning
+          $found = 'scripts/windows', 'tests/install' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error, Warning }
           $found | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
           if ($found | Where-Object Severity -eq 'Error') { exit 1 }
       - name: Windows PowerShell 5.1

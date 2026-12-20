@@ -201,7 +201,7 @@ else
   done
   if [ "$SWITCH" = 0 ]; then info "not switching (--no-switch)"
   elif herdr-app status >/dev/null 2>&1; then
-    if out="$(herdr-app do layout.switch --name "$LAYOUT" 2>&1)"; then good "switched to $LAYOUT  $out"; else warn "layout.switch failed:"; echo "$out"; fi
+    if out="$(herdr-app "do" layout.switch --name "$LAYOUT" 2>&1)"; then good "switched to $LAYOUT  $out"; else warn "layout.switch failed:"; echo "$out"; fi
   else
     warn "herdr-app isn't running. Start it, then run: herdr-app do layout.switch --name $LAYOUT"
   fi

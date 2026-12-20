@@ -7,6 +7,9 @@
 #   bash tests/install/macos.test.sh
 
 set -uo pipefail
+# The checks are strings that ok() runs with eval, so their $vars expand there, not here
+# (SC2016), and the variables they read look unused to shellcheck (SC2034).
+# shellcheck disable=SC2016,SC2034
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd -P)"
 INSTALL="$REPO/scripts/macos/install.sh"

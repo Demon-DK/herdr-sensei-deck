@@ -74,7 +74,7 @@ elif command -v magick >/dev/null; then
   # An .ico has no signature ImageMagick trusts, so it's told the format.
   case $type in image/x-icon|image/vnd.microsoft.icon) in="ico:$tmp" ;; *) in=$tmp ;; esac
   frame=$(magick identify -format '%w %p\n' "$in" 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2)
-  magick "$in[${frame:-0}]" -strip "$out.png"
+  magick "${in}[${frame:-0}]" -strip "$out.png"
 elif [ "$type" = image/png ]; then
   mv "$tmp" "$out.png"
 else

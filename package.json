@@ -14,7 +14,7 @@
     "lint:js": "eslint .",
     "lint:md": "markdownlint-cli2",
     "typecheck": "node tests/tools/fetch-herdr-api.mjs && node tests/tools/typecheck.mjs",
-    "test": "node --import ./tests/stubs/register.mjs --test tests/js/"
+    "test": "node --import ./tests/stubs/register.mjs --test \"tests/js/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
