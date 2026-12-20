@@ -1,0 +1,84 @@
+### ------------------------------------------------------------
+# Ignore my custom temp folders
+[Tt][Mm][Pp]/
+[Tt][Ee][Mm][Pp]/
+
+
+### ------------------------------------------------------------
+### Windows OS Specific ###
+*.lnk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+
+### ------------------------------------------------------------
+# System Backup and Temp files
+*~
+*.swo
+*.swp
+*.tmp
+*.bak
+*.old
+
+# Credentials and sensitive variables
+*.pem
+*.key
+*.crt
+.env
+.envrc
+.env.local
+.env.*.local
+# .env backups hold the same secrets.
+.env.bak-*
+
+
+### ------------------------------------------------------------
+### IDEs and Editors ###
+.idea/
+*.code-workspace
+
+### Cursor
+.cursor/
+.cursorignore
+
+### VS Code
+# (Ignores local workspace noise but preserves shared settings/extensions seen in your tree)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+
+### ------------------------------------------------------------
+### GitHub Copilot specific
+# .github/copilot-instructions.md and .github/instructions/*.md STAY tracked (shared team rules)
+
+### CLAUDE specific
+# `projects/`           — Claude Code's local data store (transcripts, auto-memory).
+#                         If anything from here lands in the repo it leaks other-project context and personal notes.
+# `settings.local.json` — personal "always-allow" allowlist; often contains absolute paths from your machine.
+# Shared files (settings.json, commands/, agents/) STAY tracked.
+.claude/projects/
+.claude/worktrees/
+.claude/settings.local.json
+**/settings.local.json
+
+### OpenAI Codex specific
+# AGENTS.md STAYS tracked — shared conventions, like CLAUDE.md
+# AGENTS.override.md — personal/local-only overrides, MUST NOT be shared
+AGENTS.override.md
+# Project-scoped Codex config can carry hardcoded MCP tokens — ignore if you use it that way
+.codex/config.toml
+
+
+### ------------------------------------------------------------
+### herdr mods
+# Written by herdr's gpui-shell into a mod folder for the editor; generated, large, per machine.
+mods/**/jsconfig.json
+mods/**/*.d.ts
+
+### Node
+node_modules/
+.cache/

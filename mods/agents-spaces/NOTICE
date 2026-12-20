@@ -1,0 +1,9 @@
+agents-spaces, a mod of the Sensei deck (https://github.com/Demon-DK/herdr-sensei-deck)
+
+This mod started as jankeesvw/herdr-space-folders
+(https://github.com/jankeesvw/herdr-space-folders), MIT License,
+Copyright (c) 2026 Jankees van Woezik: see docs/agents-spaces/LICENSE-jankeesvw.
+
+That mod in turn started as a copy (mod.clone) of the sidebar `sheet-side` 0.1.20
+that ships with Herdr (https://herdr.dev). That code keeps Herdr's Apache License 2.0:
+see LICENSE-APACHE in this folder.

@@ -1,0 +1,10 @@
+{
+  "layout:Sensei": {
+    "alt-down": "agents-spaces.next",
+    "alt-up": "agents-spaces.prev",
+    "ctrl-shift-pagedown": "agents-spaces.next",
+    "ctrl-shift-pageup": "agents-spaces.prev",
+    "ctrl-space shift-n": "agents-spaces.next",
+    "ctrl-space shift-p": "agents-spaces.prev"
+  }
+}

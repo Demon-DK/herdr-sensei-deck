@@ -1,0 +1,3 @@
+# Allowed non-Latin text, one rule per line: <path glob> <regex>
+# A match of the regex on a line of a matching file is ignored by check-english.mjs.
+# Keep this short: each entry is a real exception (a person's or product's name), not a translation to do later.

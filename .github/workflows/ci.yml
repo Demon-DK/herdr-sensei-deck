@@ -1,0 +1,98 @@
+# Checks every PR (and main) runs. The same commands run locally: see AGENTS.md, "Checks".
+# Job names are stable so they can be required in branch protection.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  docs-gate:
+    name: docs-gate (English only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node tests/checks/check-english.mjs
+
+  repo:
+    name: repo hygiene and shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node tests/checks/check-repo.mjs
+      - name: shellcheck
+        run: shellcheck scripts/macos/*.sh tests/install/*.sh mods/*/fetch-icon
+
+  lint:
+    name: lint (eslint, typecheck, markdown)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: .cache/herdr-api
+          key: herdr-api-${{ hashFiles('tests/herdr-api.version') }}
+      - run: npm run lint:js
+      - run: npm run typecheck
+      - run: npm run lint:md
+
+  test-js:
+    name: JS unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  install-windows:
+    name: installer on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
+          $found = 'scripts/windows', 'tests/install' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error, Warning }
+          $found | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          if ($found | Where-Object Severity -eq 'Error') { exit 1 }
+      - name: Windows PowerShell 5.1
+        shell: powershell
+        run: ./tests/install/windows.test.ps1
+      - name: PowerShell 7
+        shell: pwsh
+        run: ./tests/install/windows.test.ps1
+
+  install-macos:
+    name: installer on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tests/install/macos.test.sh
