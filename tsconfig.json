@@ -1,0 +1,19 @@
+{
+  "// why": "Type-checks the mods against herdr-app's published API (.cache/herdr-api, fetched by tests/tools/fetch-herdr-api.mjs). Same options as the jsconfig.json herdr writes into a mod folder.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "types": [],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": { "herdr": ["./.cache/herdr-api/herdr.d.ts"] }
+  },
+  "include": ["mods/**/*.js", ".cache/herdr-api/gpui-kit.d.ts"]
+}

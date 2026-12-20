@@ -1,0 +1,26 @@
+# Mods that ship with herdr-app (defaults/mods at the tag in herdr-api.version). A layout may use
+# these without the deck providing them. Update together with herdr-api.version.
+agents
+changes
+confirm
+files
+help
+machine-add
+menu
+new-menu
+pane
+peek
+picker
+prompt
+sheet-pane
+sheet-side
+sheet-tabs
+spaces
+tabs
+terminals-bar
+terminals-pane
+toast
+win98
+workspace-chrome
+workspace-status
+worktree

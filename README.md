@@ -1,5 +1,7 @@
 # Sensei deck for Herdr
 
+[![ci](https://github.com/Demon-DK/herdr-sensei-deck/actions/workflows/ci.yml/badge.svg)](https://github.com/Demon-DK/herdr-sensei-deck/actions/workflows/ci.yml)
+
 A custom deck for the [Herdr](https://herdr.dev) desktop app, built on the herdr-app / herdr-core stack. It's one layout, **Sensei**, and a growing set of mods that turn Herdr's sidebar and panels into a place to run and watch many coding agents at once.
 
 ![The Sensei deck](images/sensei-deck-preview.png)
@@ -73,6 +75,7 @@ layouts/   Sensei.json (the layout) and Sensei.keys.json (its keys)
 mods/      one folder per mod
 docs/      each mod's docs, images, credits and licenses; windows-install.md
 scripts/   windows/ and macos/ installers
+tests/     the checks every PR runs (see AGENTS.md, "Checks")
 journal/   the development log
 ```
 

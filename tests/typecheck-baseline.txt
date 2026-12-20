@@ -1,0 +1,28 @@
+# Known type errors, one per line: <file>: <code>: <message>. Written by `node tests/tools/typecheck.mjs --update`.
+# Fix one, then run --update to drop it. Never add to it to make a new error pass: fix the error.
+mods/agents-spaces/agents.js: TS2345: Argument of type 'string' is not assignable to parameter of type '`#${string}`'.
+mods/agents-spaces/agents.js: TS2367: This comparison appears to be unintentional because the types '{ agent: { address: string; pane: string; space: string; space_name: string; tab: string; tab_index: number; tab_name: string; status: Status; since: number | null; app: string | null; program: Program; ... 4 more ...; pinned: any; }; state: any; }' and 'string' have no overlap.
+mods/agents-spaces/agents.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/agents.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/agents.js: TS2769: No overload matches this call.
+mods/agents-spaces/folder-views.js: TS2345: Argument of type '([token, name]: [any, any], j: any) => NativeElement' is not assignable to parameter of type '(value: any[], index: number, array: any[][]) => NativeElement'.
+mods/agents-spaces/folders.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/folders.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/icons.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/machine-filter.js: TS2339: Property 'hint' does not exist on type '{ label: string; icon: string; value: any; checked: boolean; } | { label: any; icon: string; value: any; checked: boolean; hint: string; }'.
+mods/agents-spaces/machine-filter.js: TS2339: Property 'hint' does not exist on type '{ label: string; icon: string; value: any; checked: boolean; } | { label: any; icon: string; value: any; checked: boolean; hint: string; }'.
+mods/agents-spaces/machine-filter.js: TS2345: Argument of type 'unknown' is not assignable to parameter of type 'object'.
+mods/agents-spaces/main.js: TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | number | boolean | Entity | NativeElement'.
+mods/agents-spaces/menus.js: TS2698: Spread types may only be created from object types.
+mods/agents-spaces/spaces.js: TS2339: Property 'before' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'id' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'id' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'id' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'id' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'machine' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'machine' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'machine' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'message' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'until' does not exist on type 'unknown'.
+mods/agents-spaces/spaces.js: TS2339: Property 'value' does not exist on type 'PromiseSettledResult<any>'.
+mods/agents-spaces/spaces.js: TS2698: Spread types may only be created from object types.

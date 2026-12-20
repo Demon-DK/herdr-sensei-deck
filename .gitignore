@@ -63,6 +63,7 @@ $RECYCLE.BIN/
 .claude/projects/
 .claude/worktrees/
 .claude/settings.local.json
+**/settings.local.json
 
 ### OpenAI Codex specific
 # AGENTS.md STAYS tracked — shared conventions, like CLAUDE.md
@@ -77,3 +78,7 @@ AGENTS.override.md
 # Written by herdr's gpui-shell into a mod folder for the editor; generated, large, per machine.
 mods/**/jsconfig.json
 mods/**/*.d.ts
+
+### Node
+node_modules/
+.cache/

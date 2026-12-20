@@ -25,7 +25,11 @@ docs/<id>/           a mod's own README, RECIPE (how it's built), images, credit
 docs/windows-install.md   installing by hand on Windows, and troubleshooting
 images/              repo-level images (the deck's preview in README)
 scripts/windows/     install.ps1 (the real work), install.cmd (double-click), bootstrap.ps1 (irm | iex)
-scripts/macos/       install.sh, bootstrap.sh (written without a Mac to test on; see below)
+scripts/macos/       install.sh, bootstrap.sh (run on macOS only by CI; see below)
+tests/               checks/ (English, repo hygiene), js/ (unit tests, stubs/ for herdr's modules), install/ (installer tests), tools/
+.github/workflows/   ci.yml: the checks every PR runs
+.claude/skills/      Claude Code skills for this repo (/sd-docs-translate)
+package.json         dev tooling only (eslint, typescript, markdownlint): the mods don't use Node
 journal/             YYYY-journal.md: the running log (see Journaling)
 temp/, tmp/          ignored scratch space; never commit them
 ```
@@ -61,7 +65,36 @@ temp/, tmp/          ignored scratch space; never commit them
 - Line endings follow `.gitattributes`: LF everywhere, CRLF for `.ps1` and `.cmd`. A CR in a `sh` script (`fetch-icon`, `*.sh`) breaks it.
 - On Windows, link folders with **NTFS junctions** (`New-Item -ItemType Junction`). They need neither admin rights nor Developer Mode. Git Bash's `ln -s` silently copies. Herdr's home (C:) and the repo may be on different drives, so layouts are copied, not hard-linked.
 - Removing a junction must remove only the link: `[System.IO.Directory]::Delete($path)` on the reparse point. Never use a recursive delete, which can follow the link into its target.
-- **The macOS scripts have not been run on a Mac.** Keep them close to the Windows flow and plain POSIX/bash. Fixes from macOS users come in by PR.
+- **No person has run the macOS scripts on a Mac yet.** CI runs them on GitHub's macOS runners (`tests/install/macos.test.sh`), so the logic is tested, but not against a real herdr-app. Keep them close to the Windows flow, in bash 3.2-compatible bash. Fixes from macOS users come in by PR.
+
+## Language
+
+- **Everything committed is written in English:** docs, `AGENTS.md`, READMEs, the journal, code comments, commit messages, PR titles and descriptions.
+- When you get text in another language (a note, a doc, a pasted spec), translate it into English before it goes into the repo. Keep code, identifiers, commands, paths, URLs, quoted UI strings and names as they are, and keep the meaning and detail.
+- Claude Code: run `/sd-docs-translate` (`.claude/skills/sd-docs-translate/`). It finds what isn't English and translates it with one subagent per file. Other agents: do the same by hand.
+- Before you finish a task, run `npm run check:english`. CI's `docs-gate` runs it on every PR. **It catches only non-Latin scripts** (Cyrillic, Greek, CJK, ...). Text in other Latin-script languages passes it, so checking for those is your job.
+
+## Checks
+
+Every PR runs `.github/workflows/ci.yml`. Run the same checks locally before you push (Node 20.6 or newer):
+
+```sh
+npm ci            # once, and after package.json changes
+npm run check     # everything below except the installer tests
+```
+
+| CI job | Local command | What it checks |
+| :--- | :--- | :--- |
+| `docs-gate` | `npm run check:english` | No non-Latin text in any tracked file |
+| `repo` | `npm run check:repo` (+ `shellcheck` in CI) | JSON parses; layouts use only mods we or herdr-app have; keys files fit their layout; `.ps1` files are ASCII; no emails, IPs or home paths in `journal/` and `docs/`; nothing generated or scratch committed |
+| `lint` | `npm run lint` | ESLint (correctness, not style); `typecheck` against herdr-app's published API; markdownlint |
+| `test-js` | `npm test` | Unit tests of the mods' logic (`tests/js/`), with herdr's runtime modules stubbed (`tests/stubs/`) |
+| `install-windows` | `powershell -ExecutionPolicy Bypass -File tests\install\windows.test.ps1` | PSScriptAnalyzer, then the installer in a throwaway profile, in PowerShell 5.1 and 7 |
+| `install-macos` | `bash tests/install/macos.test.sh` (macOS only) | The installer in a throwaway HOME |
+
+- **Typecheck:** `tests/herdr-api.version` pins the herdr-app tag whose typings (`api/released/*.d.ts`) the mods are checked against. When herdr-app updates, bump that tag and update `tests/herdr-builtin-mods.txt` (herdr-app's `defaults/mods` at the tag) in the same PR, then fix what breaks. `tests/typecheck-baseline.txt` lists known, harmless errors in inherited code. A new error fails the check. After you fix one, run `node tests/tools/typecheck.mjs --update`. Never add an error to the baseline to make it pass.
+- **Unit tests:** add tests for logic you change in a mod. If a mod imports a new name from `herdr`, `gpui-kit` or `gpui-base`, add it to the stubs.
+- The installer tests never touch the real `~/.config/herdr-app` and never talk to a running herdr-app.
 
 ## Git
 
@@ -74,5 +107,5 @@ temp/, tmp/          ignored scratch space; never commit them
 - Keep a running log of major decisions, bugs fixed and next steps in `journal/YYYY-journal.md`, using the current year (e.g. `journal/2026-journal.md`).
 - At the end of a significant task, append a dated entry: **what changed**, **why**, **by which agent** (tool and model), and any **open TODOs**.
 - **Always read the latest entries in the current year's journal when you resume work on a feature.**
-- Newest entries go at the bottom. Start each one with `## YYYY-MM-DD - <short title>` and keep it short: link files rather than pasting them.
+- Newest entries go at the bottom. Start each one with `## YYYY-MM-DD - <short title>` and an `**Agent:**` line, then `### What changed`, `### Why` and `### Open TODOs`. Keep it short: link files rather than pasting them.
 - **Security:** this journal is committed to a public repo. Never include secrets, API keys, tokens, passwords, internal URLs, IPs, or personal user data (names, emails, local user paths: write `~` or `%USERPROFILE%`).

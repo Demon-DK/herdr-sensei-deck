@@ -1,0 +1,13 @@
+{
+  // Prose is written one paragraph per line, tables and badges use HTML now and then, and some
+  // docs open with an image or a comment: those rules are off. The rest are markdownlint's defaults.
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+    "MD024": { "siblings_only": true }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", ".cache/**", "temp/**", "tmp/**"]
+}
