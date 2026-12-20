@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# The checks are strings that ok() runs with eval, so their $vars expand there, not here
+# (SC2016), and the variables they read look unused to shellcheck (SC2034).
+# shellcheck disable=SC2016,SC2034
 # Integration test for scripts/macos/install.sh, in a throwaway HOME (the twin of
 # tests/install/windows.test.ps1). It seeds a fake herdr-app home (a foreign symlink, a layout that
 # needs it, a keys.json) and runs the installer the way a user would. herdr-app is kept off PATH,
@@ -7,9 +10,6 @@
 #   bash tests/install/macos.test.sh
 
 set -uo pipefail
-# The checks are strings that ok() runs with eval, so their $vars expand there, not here
-# (SC2016), and the variables they read look unused to shellcheck (SC2034).
-# shellcheck disable=SC2016,SC2034
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd -P)"
 INSTALL="$REPO/scripts/macos/install.sh"
