@@ -1,6 +1,7 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { makeRepo } from "./fixture.mjs";
+import { rowMod } from "./lib.mjs";
 import { GATES, findBase, runGates } from "./gates.mjs";
 
 let repo;
@@ -80,4 +81,16 @@ test("a dot folder inside a listed folder fails", () => {
 test("a file over 1 MB fails", () => {
   repo.write("docs/demo-mod/big.png", "x".repeat(1024 * 1024 + 1));
   assert.match(run({ structureOnly: true }).join("\n"), /big\.png is larger/);
+});
+
+test("rowMod: reads the mod's id from a table row, linked, in code or plain", () => {
+  assert.equal(rowMod("| [agents-spaces](docs/agents-spaces/README.md) | active | x |"), "agents-spaces");
+  assert.equal(rowMod("| `agents-usage` | planned | x |"), "agents-usage");
+  assert.equal(rowMod("| agents-usage | planned | x |"), "agents-usage");
+  for (const line of ["| :--- | :--- |", "agents-usage", ""]) assert.equal(rowMod(line), null, line);
+});
+
+test("a row for a mod with a longer name doesn't count", () => {
+  repo.write("AGENTS.md", "| Mod |\n| :--- |\n| `demo-mod-two` | active | x |\n");
+  assert.deepEqual(failed({ structureOnly: true }), ["mod-structure"]);
 });

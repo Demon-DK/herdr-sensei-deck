@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { readText, repoFiles, root } from "./lib.mjs";
+import { readText, repoFiles, root, rowMod } from "./lib.mjs";
 
 export const GATES = ["mod-structure", "docs-follow-code", "tests-follow-code", "journal", "repo-layout", "gate-pages"];
 
@@ -95,9 +95,8 @@ export function runGates({ dir = root, base = null, structureOnly = false } = {}
     if (!has.has(`docs/${id}/RECIPE.md`)) bad("mod-structure", `mods/${id}: docs/${id}/RECIPE.md is missing`);
     else if (!/^#{2,}\s+Done when/im.test(readText(`docs/${id}/RECIPE.md`, dir))) bad("mod-structure", `docs/${id}/RECIPE.md: no "Done when" section`);
     if (!files.some((path) => path.startsWith(`tests/js/${id}/`) && path.endsWith(".test.mjs"))) bad("mod-structure", `mods/${id}: no tests in tests/js/${id}/ (*.test.mjs)`);
-    const row = new RegExp(`^\\|\\s*[\`\\[]*${id}(?![\\w-])`, "m");
     for (const table of ["README.md", "AGENTS.md"]) {
-      if (!row.test(readText(table, dir) ?? "")) bad("mod-structure", `${table}: no row for ${id} in the table of mods`);
+      if (!(readText(table, dir) ?? "").split("\n").some((line) => rowMod(line) === id)) bad("mod-structure", `${table}: no row for ${id} in the table of mods`);
     }
     let meta = null;
     try { meta = JSON.parse(readText(`mods/${id}/mod.json`, dir)); } catch { /* check-repo reports it */ }

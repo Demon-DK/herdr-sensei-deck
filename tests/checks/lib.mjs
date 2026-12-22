@@ -21,6 +21,9 @@ export function readText(path, dir = root) {
   try { return readFileSync(join(dir, path), "utf8"); } catch { return null; }
 }
 
+// The mod a row in a table of mods is about: "| [agents-spaces](...) | ..." or "| `agents-spaces` | ...".
+export const rowMod = (line) => /^\|\s*[`[]*([\w-]+)/.exec(line)?.[1] ?? null;
+
 // Collects problems and prints them at the end; exit code 1 when there are any.
 export function report(name, problems, hint) {
   if (!problems.length) { console.log(`${name}: ok`); return; }

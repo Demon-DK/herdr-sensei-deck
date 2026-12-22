@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readText, root } from "../../tests/checks/lib.mjs";
+import { readText, root, rowMod } from "../../tests/checks/lib.mjs";
 
 // Folders in docs/ that aren't a mod's.
 const RESERVED = new Set(["gates", "superpowers"]);
@@ -76,8 +76,7 @@ function withRow(text, id, row, name) {
   if (head < 0) throw new Error(`${name} has no table of mods`);
   let end = head + 2;
   while (lines[end]?.startsWith("|")) end++;
-  const own = new RegExp(`^\\|\\s*[\`\\[]*${id}(?![\\w-])`);
-  const at = lines.findIndex((l, i) => i > head + 1 && i < end && own.test(l));
+  const at = lines.findIndex((l, i) => i > head + 1 && i < end && rowMod(l) === id);
   if (at >= 0) lines[at] = row; else lines.splice(end, 0, row);
   return lines.join("\n");
 }
