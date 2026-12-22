@@ -121,6 +121,6 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 
 ### Open TODOs
 
-- [ ] In the ruleset for `main`, require the `gates` and `secrets` jobs.
+- [x] In the ruleset for `main`, require the `gates` and `secrets` jobs. Done on 2026-12-22, after PR #2 was merged.
 - [x] Check that CodeQL is on: the ruleset requires its results. It was off; its default setup is on since 2026-12-22, and the first scan of `main` had no alerts.
 - [ ] Unit tests for `spaces.js`, `main.js` and `folder-views.js` in `agents-spaces`: they have none of their own.
