@@ -1,7 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { reset, stub, calls, shared } from "herdr";
-import { rule, folderOf, lastPart, indent, hostOf, refreshFolders, MOD } from "../../mods/agents-spaces/folders.js";
+import { rule, folderOf, lastPart, indent, hostOf, refreshFolders, MOD } from "../../../mods/agents-spaces/folders.js";
 
 beforeEach(reset);
 

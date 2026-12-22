@@ -73,8 +73,8 @@ Run `install.ps1 -Uninstall` (Windows) or `install.sh --uninstall` (macOS). It r
 ```text
 layouts/   Sensei.json (the layout) and Sensei.keys.json (its keys)
 mods/      one folder per mod
-docs/      each mod's docs, images, credits and licenses; windows-install.md
-scripts/   windows/ and macos/ installers
+docs/      each mod's docs, images, credits and licenses; gates/ (the repo's rules); windows-install.md
+scripts/   windows/ and macos/ installers; dev/ (the new-mod scaffold)
 tests/     the checks every PR runs (see AGENTS.md, "Checks")
 journal/   the development log
 ```

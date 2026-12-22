@@ -4,17 +4,20 @@
   "type": "module",
   "description": "Checks and tests for the Sensei deck. The mods themselves run inside herdr-app, not Node.",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22"
   },
   "scripts": {
-    "check": "npm run check:english && npm run check:repo && npm run lint && npm test",
+    "check": "npm run check:english && npm run check:repo && npm run check:gates && npm run check:secrets && npm run lint && npm test",
     "check:english": "node tests/checks/check-english.mjs",
     "check:repo": "node tests/checks/check-repo.mjs",
+    "check:gates": "node tests/checks/check-gates.mjs",
+    "check:secrets": "node tests/checks/check-secrets.mjs",
     "lint": "npm run lint:js && npm run typecheck && npm run lint:md",
     "lint:js": "eslint .",
     "lint:md": "markdownlint-cli2",
     "typecheck": "node tests/tools/fetch-herdr-api.mjs && node tests/tools/typecheck.mjs",
-    "test": "node --import ./tests/stubs/register.mjs --test \"tests/js/*.test.mjs\""
+    "new:mod": "node scripts/dev/new-mod.mjs",
+    "test": "node --import ./tests/stubs/register.mjs --test \"tests/js/**/*.test.mjs\" \"tests/checks/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

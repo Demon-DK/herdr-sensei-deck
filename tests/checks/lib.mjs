@@ -10,15 +10,15 @@ export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BINARY = new Set([".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".pdf", ".zip", ".gz"]);
 
 // Every file git tracks or would add (tracked + untracked, not ignored), as repo-relative paths.
-export function repoFiles() {
-  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root });
+export function repoFiles(dir = root) {
+  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: dir });
   return [...new Set(out.toString("utf8").split("\0").filter(Boolean))];
 }
 
 export const isText = (path) => !BINARY.has(extname(path).toLowerCase());
 
-export function readText(path) {
-  try { return readFileSync(join(root, path), "utf8"); } catch { return null; }
+export function readText(path, dir = root) {
+  try { return readFileSync(join(dir, path), "utf8"); } catch { return null; }
 }
 
 // Collects problems and prints them at the end; exit code 1 when there are any.

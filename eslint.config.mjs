@@ -15,7 +15,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.mjs", "*.mjs"],
+    files: ["tests/**/*.mjs", "scripts/**/*.mjs", ".claude/hooks/*.mjs", "*.mjs"],
     languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node } },
   },
   {

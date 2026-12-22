@@ -82,3 +82,16 @@ mods/**/*.d.ts
 ### Node
 node_modules/
 .cache/
+*.log
+.eslintcache
+*.tsbuildinfo
+coverage/
+dist/
+
+### Python tools (editors and linters run them even in a repo without Python)
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/

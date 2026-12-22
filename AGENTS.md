@@ -22,13 +22,18 @@ LICENSE              MIT for the repo; mods with other origins carry their own n
 layouts/             <Name>.json = a Herdr layout; <Name>.keys.json = its `layout:<Name>` keys section
 mods/<id>/           one folder per mod; the folder name is the mod id
 docs/<id>/           a mod's own README, RECIPE (how it's built), images, credits and licenses
+docs/gates/          the rules this repo holds itself to, and what enforces each
+docs/superpowers/    design docs (specs/) and task plans (plans/)
 docs/windows-install.md   installing by hand on Windows, and troubleshooting
 images/              repo-level images (the deck's preview in README)
 scripts/windows/     install.ps1 (the real work), install.cmd (double-click), bootstrap.ps1 (irm | iex)
 scripts/macos/       install.sh, bootstrap.sh (run on macOS only by CI; see below)
-tests/               checks/ (English, repo hygiene), js/ (unit tests, stubs/ for herdr's modules), install/ (installer tests), tools/
-.github/workflows/   ci.yml: the checks every PR runs
-.claude/skills/      Claude Code skills for this repo (/sd-docs-translate)
+scripts/dev/         new-mod.mjs: creates a mod with its docs and tests
+tests/               checks/ (English, repo hygiene, gates), js/<id>/ (a mod's unit tests), stubs/ (herdr's modules), install/ (installer tests), tools/
+.github/workflows/   ci.yml: the checks every PR runs; supervisor.yml: the supervisor's comment on a PR
+.claude/agents/      sd-project-conventions-supervisor: judges what the checks can't
+.claude/skills/      Claude Code skills for this repo (/sd-docs-translate, /sd-new-mod)
+.claude/hooks/       gates-stop.mjs: sends Claude Code back once when a gate fails
 package.json         dev tooling only (eslint, typescript, markdownlint): the mods don't use Node
 journal/             YYYY-journal.md: the running log (see Journaling)
 temp/, tmp/          ignored scratch space; never commit them
@@ -48,8 +53,23 @@ temp/, tmp/          ignored scratch space; never commit them
 - **Renaming a mod is a migration.** Read the old file and keys as a fallback, and don't delete them. See how `agents-spaces` takes over `space-folders` in `folders.js` (`OLD_FILE`) and `agents.js` (`OLD_RECORD`, `importAges`).
 - **Never edit Herdr's built-in mods** (`sheet-side`, `workspace-chrome`, ...). Herdr rewrites them at every start. Clone one into `mods/<id>/` (`cloned_from` in `mod.json`) and change the clone.
 - A mod that runs shell commands uses `exec("sh", ...)`, often `{ on: machine }` for remote machines. Keep those commands POSIX `sh`: they run on Linux and macOS hosts, and on Windows through Git for Windows' `sh`.
-- Keep a mod's docs in `docs/<id>/`. A `README.md` says what it does and how to customise it. A `RECIPE.md` is the precise spec: what you see, how it behaves, what it's built from, what to watch out for, and when it's done. Update the RECIPE whenever behaviour changes.
+- Keep a mod's docs in `docs/<id>/`. A `README.md` says what it does and how to customise it. A `RECIPE.md` is the precise spec: what you see, how it behaves, what it's built from, what to watch out for, and when it's done. Update the RECIPE whenever behaviour changes ([docs-follow-code](docs/gates/docs-follow-code.md) checks that you did).
 - Code that came from elsewhere keeps its license and notice. See `mods/agents-spaces/NOTICE` and `docs/agents-spaces/CREDITS.md`.
+
+## Definition of done
+
+A change is done when all of this is true. The gates in [docs/gates/](docs/gates/README.md) check most of it and block the PR.
+
+1. **It works**, checked against the "Done when" list in the mod's `RECIPE.md`. Say so if you couldn't run it in herdr-app.
+2. **Docs match.** The mod's RECIPE describes the new behaviour, and its README does too if a user would notice.
+3. **Tests match.** `tests/js/<id>/` covers the logic you changed.
+4. **The journal** has an entry, and TODOs your work finished are ticked.
+5. **`npm run check` passes.**
+6. **The supervisor has looked.** Claude Code: run the `sd-project-conventions-supervisor` subagent after changing a mod, layout, script or check, and before pushing or opening a PR. Other agents: follow `.claude/agents/sd-project-conventions-supervisor.md` yourself, in local mode.
+
+If docs, tests or the journal really don't need a change, write a waiver with the reason in the commit message, for example `Docs-not-needed: <id> - <reason>`. If you aren't committing, tell the user the waiver line instead. Never edit a doc or test only to satisfy a gate, and never weaken a check to make it pass.
+
+**A new mod** starts with `npm run new:mod -- <id> "<Title>"` (Claude Code: `/sd-new-mod`), which creates its docs and first test with it.
 
 ## Development loop
 
@@ -76,7 +96,7 @@ temp/, tmp/          ignored scratch space; never commit them
 
 ## Checks
 
-Every PR runs `.github/workflows/ci.yml`. Run the same checks locally before you push (Node 20.6 or newer):
+Every PR runs `.github/workflows/ci.yml`. Run the same checks locally before you push (Node 22 or newer):
 
 ```sh
 npm ci            # once, and after package.json changes
@@ -86,13 +106,19 @@ npm run check     # everything below except the installer tests
 | CI job | Local command | What it checks |
 | :--- | :--- | :--- |
 | `docs-gate` | `npm run check:english` | No non-Latin text in any tracked file |
-| `repo` | `npm run check:repo` (+ `shellcheck` in CI) | JSON parses; layouts use only mods we or herdr-app have; keys files fit their layout; `.ps1` files are ASCII; no emails, IPs or home paths in `journal/` and `docs/`; nothing generated or scratch committed |
+| `repo` | `npm run check:repo` (+ `shellcheck` in CI) | JSON parses; layouts use only mods we or herdr-app have; keys files fit their layout; `.ps1` files are ASCII; no emails, IPs or home paths in `journal/` and `docs/`; nothing generated or scratch committed; workflows pin actions to a commit |
+| `gates` | `npm run check:gates` | Mods are complete, and their docs, tests and journal move with their code; nothing unexpected at the top of the repo: see [docs/gates/](docs/gates/README.md) |
+| `secrets` | `npm run check:secrets` | gitleaks finds no secrets in any commit, or in files not yet committed. Run it **before you push**: the repo is public, so CI is too late |
 | `lint` | `npm run lint` | ESLint (correctness, not style); `typecheck` against herdr-app's published API; markdownlint |
-| `test-js` | `npm test` | Unit tests of the mods' logic (`tests/js/`), with herdr's runtime modules stubbed (`tests/stubs/`) |
+| `test-js` | `npm test` | Unit tests of the mods' logic (`tests/js/<id>/`), with herdr's runtime modules stubbed (`tests/stubs/`), and of the gates (`tests/checks/`) |
 | `install-windows` | `powershell -ExecutionPolicy Bypass -File tests\install\windows.test.ps1` | PSScriptAnalyzer, then the installer in a throwaway profile, in PowerShell 5.1 and 7 |
 | `install-macos` | `bash tests/install/macos.test.sh` (macOS only) | The installer in a throwaway HOME |
 
 - **Typecheck:** `tests/herdr-api.version` pins the herdr-app tag whose typings (`api/released/*.d.ts`) the mods are checked against. When herdr-app updates, bump that tag and update `tests/herdr-builtin-mods.txt` (herdr-app's `defaults/mods` at the tag) in the same PR, then fix what breaks. `tests/typecheck-baseline.txt` lists known, harmless errors in inherited code. A new error fails the check. After you fix one, run `node tests/tools/typecheck.mjs --update`. Never add an error to the baseline to make it pass.
+- **New files at the top of the repo** fail `repo-layout` until someone decides. A tool's cache or output goes in `.gitignore`; something the project needs goes in `tests/checks/layout-allow.txt` and the map above.
+- **Secrets:** if one is found and it was ever pushed, tell the user to revoke it first: deleting it from the code doesn't take it back. If it was never pushed, take it out of the files, and out of any local commit, before pushing. Never add to `.gitleaksignore` without the user's agreement.
+- **Actions** are pinned by commit, with the version in a comment. Dependabot updates both. Two versions are updated by hand: gitleaks in `tests/gitleaks.json`, with its checksums, and Claude Code in `supervisor.yml`.
+- **Supervisor:** `supervisor.yml` comments on PRs from this repo's own branches (not drafts, forks or Dependabot). It reports and never blocks or commits. It needs the repo secret `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token`; without it, it skips.
 - **Unit tests:** add tests for logic you change in a mod. If a mod imports a new name from `herdr`, `gpui-kit` or `gpui-base`, add it to the stubs.
 - The installer tests never touch the real `~/.config/herdr-app` and never talk to a running herdr-app.
 

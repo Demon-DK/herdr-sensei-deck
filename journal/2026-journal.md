@@ -34,7 +34,7 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### Open TODOs
 
 - [x] The user runs `install.ps1 -DryRun`, then the real install, to verify the switch from the old `space-folders` junction to `agents-spaces`, and that folders and agents' ages carry over.
-- [ ] Replace `images/sensei-deck-preview.png` (for now a copy of the old space-folders preview) with a real screenshot of Sensei.
+- [x] Replace `images/sensei-deck-preview.png` (for now a copy of the old space-folders preview) with a real screenshot of Sensei.
 - [ ] A macOS user tests `scripts/macos/*.sh`.
 - [ ] Decide on the old `herdr-space-folders` fork: archive it, or point its README here.
 - [ ] Start `agents-usage`: define its scope, add `mod.json`, and add its place in `Sensei.json`.
@@ -85,7 +85,42 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 
 ### Open TODOs
 
-- [ ] Push and open the first PR, so the jobs run on GitHub. The macOS test, shellcheck, PSScriptAnalyzer and pwsh 7 have only run there.
-- [ ] After that, make the six jobs required checks in branch protection for `main` (repo settings).
+- [x] Push and open the first PR, so the jobs run on GitHub. The macOS test, shellcheck, PSScriptAnalyzer and pwsh 7 have only run there.
+- [x] After that, make the six jobs required checks in branch protection for `main` (repo settings). Done for four of them; the two installer jobs are in the 2026-12-22 TODOs.
 - [ ] Upstream drift check against herdr-app/herdr-core: skipped for now, by the user's choice. When herdr-app updates, bump `tests/herdr-api.version` and the built-in mods list by hand.
 - [ ] Work down `tests/typecheck-baseline.txt` with JSDoc where it helps.
+
+## 2026-12-22 - Gates and a conventions supervisor
+
+**Agent:** Claude Code (Claude Opus 5.6)
+
+### What changed
+
+- `npm run check:gates` (`tests/checks/gates.mjs`, CI job `gates`): every mod has docs, a RECIPE, tests and table rows, and a mod's docs, tests and the journal change with its code. A waiver with a reason in a commit message is the way out. Every rule, and what enforces it, is in [docs/gates/](../docs/gates/README.md).
+- `sd-project-conventions-supervisor` (`.claude/agents/`, on Sonnet) judges what scripts can't: whether docs, tests and waivers are right. Locally it fixes docs and tests. On PRs, `supervisor.yml` posts its report as a comment.
+- Claude Code: a Stop hook sends the agent back once when uncommitted mod work fails a gate or an unexpected file appears, and shared settings allow the check commands.
+- `npm run new:mod` and `/sd-new-mod` create a mod with its docs and first test.
+- `repo-layout` gate: anything new at the top of the repo fails until it's ignored or listed in `tests/checks/layout-allow.txt`. Also catches nested dot folders and files over 1 MB.
+- `npm run check:secrets` (CI job `secrets`) runs a pinned gitleaks over the whole history and the files not yet committed. The supervisor runs it before a push, because on a public repo CI is too late. Actions are pinned to commits, and `check:repo` keeps them so.
+- `AGENTS.md` has a **Definition of done**. Added a PR template and monthly Dependabot updates.
+- `images/sensei-deck-preview.png` now shows the current Sensei layout, with demo names. The user supplied it; its metadata says Claude may have created or edited it.
+- A mod's tests now live in `tests/js/<id>/`. The tooling needs Node 22: `node --test` doesn't take glob patterns on Node 20, which the docs had promised.
+
+### Why
+
+- The user asked for a project that keeps itself in order as more mods arrive. Until now the rules were prose, and a mod without docs or tests passed every check.
+
+### Decisions
+
+- Scripts block; the supervisor only advises, because a model's verdict can vary. In CI it can't write to the repo: the model has no shell and no GitHub token.
+- No releases for now, by the user's choice: the installers keep following `main`.
+- The design and its alternatives are in [docs/superpowers/specs/](../docs/superpowers/specs/2026-12-22-project-gates-design.md).
+- In a trial, a change of the quiet-space limit with three false "refactor" waivers passed the gates, and the supervisor caught all three and the stale text.
+
+### Open TODOs
+
+- [ ] Add the secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`), so the supervisor runs on PRs. It hasn't run on GitHub yet.
+- [ ] In the ruleset for `main`, require the `gates` and `secrets` jobs and the two installer jobs.
+- [ ] Check that CodeQL is on: the ruleset requires its results.
+- [ ] Unit tests for `spaces.js`, `main.js` and `folder-views.js` in `agents-spaces`: they have none of their own.
+- [ ] Once the supervisor has proved reliable on PRs, decide whether its verdict should block.

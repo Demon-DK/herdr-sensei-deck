@@ -1,0 +1,81 @@
+# The conventions supervisor's comment on a PR: .claude/agents/sd-project-conventions-supervisor.md,
+# in CI mode. It reports; it never blocks, commits or edits. The gates in ci.yml do the blocking.
+#
+# The model never holds a GitHub token, and has no shell: one step gathers the facts, the next lets
+# it read them, the last posts its answer. Needs the secret CLAUDE_CODE_OAUTH_TOKEN (made with
+# `claude setup-token`). PRs from forks and Dependabot don't get secrets, so they're skipped.
+name: supervisor
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: supervisor-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.355"
+
+jobs:
+  supervisor:
+    name: conventions supervisor (advisory)
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Gather the facts
+        env:
+          BASE: origin/${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p temp/supervisor
+          node tests/checks/check-gates.mjs > temp/supervisor/gates.txt 2>&1 || true
+          git diff "$BASE...$HEAD_SHA" -- . ':!package-lock.json' > temp/supervisor/diff.txt
+          git log "$BASE..$HEAD_SHA" --format='%h %B' > temp/supervisor/commits.txt
+          npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+
+      - name: Ask the supervisor
+        id: ask
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::notice::The secret CLAUDE_CODE_OAUTH_TOKEN isn't set, so the supervisor is skipped."
+            exit 0
+          fi
+          claude -p "CI mode. The gates' output is in temp/supervisor/gates.txt, the diff in temp/supervisor/diff.txt, the commit messages in temp/supervisor/commits.txt. Review this pull request and reply with only the comment." \
+            --agent sd-project-conventions-supervisor \
+            --tools "Read,Grep,Glob" \
+            --max-turns 40 > temp/supervisor/report.md
+          test -s temp/supervisor/report.md
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Post the comment
+        if: steps.ask.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            cat temp/supervisor/report.md
+            printf '\n\n<sub>Conventions supervisor, on %s. Advisory: it doesn'"'"'t block the PR.</sub>\n' "${HEAD_SHA:0:7}"
+          } > temp/supervisor/comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file temp/supervisor/comment.md --edit-last --create-if-none

@@ -1,0 +1,26 @@
+# What may be at the top of the repo: the `repo-layout` gate (docs/gates/repo-layout.md) fails on
+# anything else. Folders end with a slash. A tool's cache or output belongs in .gitignore instead.
+# When you add a folder here, add it to the map in AGENTS.md too.
+.claude/
+.github/
+.vscode/
+docs/
+images/
+journal/
+layouts/
+mods/
+scripts/
+tests/
+.editorconfig
+.gitattributes
+.gitignore
+.gitleaksignore
+.markdownlint-cli2.jsonc
+AGENTS.md
+CLAUDE.md
+LICENSE
+README.md
+eslint.config.mjs
+package-lock.json
+package.json
+tsconfig.json
