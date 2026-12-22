@@ -27,10 +27,10 @@ docs/superpowers/    design docs (specs/) and task plans (plans/)
 docs/windows-install.md   installing by hand on Windows, and troubleshooting
 images/              repo-level images (the deck's preview in README)
 scripts/windows/     install.ps1 (the real work), install.cmd (double-click), bootstrap.ps1 (irm | iex)
-scripts/macos/       install.sh, bootstrap.sh (run on macOS only by CI; see below)
+scripts/macos/       install.sh, bootstrap.sh (CI only shellchecks them; see below)
 scripts/dev/         new-mod.mjs: creates a mod with its docs and tests
 tests/               checks/ (English, repo hygiene, gates), js/<id>/ (a mod's unit tests), stubs/ (herdr's modules), install/ (installer tests), tools/
-.github/workflows/   ci.yml: the checks every PR runs; supervisor.yml: the supervisor's comment on a PR
+.github/workflows/   ci.yml: the checks every PR runs
 .claude/agents/      sd-project-conventions-supervisor: judges what the checks can't
 .claude/skills/      Claude Code skills for this repo (/sd-docs-translate, /sd-new-mod)
 .claude/hooks/       gates-stop.mjs: sends Claude Code back once when a gate fails
@@ -64,8 +64,8 @@ A change is done when all of this is true. The gates in [docs/gates/](docs/gates
 2. **Docs match.** The mod's RECIPE describes the new behaviour, and its README does too if a user would notice.
 3. **Tests match.** `tests/js/<id>/` covers the logic you changed.
 4. **The journal** has an entry, and TODOs your work finished are ticked.
-5. **`npm run check` passes.**
-6. **The supervisor has looked.** Claude Code: run the `sd-project-conventions-supervisor` subagent after changing a mod, layout, script or check, and before pushing or opening a PR. Other agents: follow `.claude/agents/sd-project-conventions-supervisor.md` yourself, in local mode.
+5. **`npm run check` passes**, and so does `npm run test:install` if you changed an installer, its tests or a layout.
+6. **The supervisor has looked.** Claude Code: run the `sd-project-conventions-supervisor` subagent after changing a mod, layout, script or check, and before pushing or opening a PR. Other agents: follow `.claude/agents/sd-project-conventions-supervisor.md` yourself.
 
 If docs, tests or the journal really don't need a change, write a waiver with the reason in the commit message, for example `Docs-not-needed: <id> - <reason>`. If you aren't committing, tell the user the waiver line instead. Never edit a doc or test only to satisfy a gate, and never weaken a check to make it pass.
 
@@ -85,7 +85,7 @@ If docs, tests or the journal really don't need a change, write a waiver with th
 - Line endings follow `.gitattributes`: LF everywhere, CRLF for `.ps1` and `.cmd`. A CR in a `sh` script (`fetch-icon`, `*.sh`) breaks it.
 - On Windows, link folders with **NTFS junctions** (`New-Item -ItemType Junction`). They need neither admin rights nor Developer Mode. Git Bash's `ln -s` silently copies. Herdr's home (C:) and the repo may be on different drives, so layouts are copied, not hard-linked.
 - Removing a junction must remove only the link: `[System.IO.Directory]::Delete($path)` on the reparse point. Never use a recursive delete, which can follow the link into its target.
-- **No person has run the macOS scripts on a Mac yet.** CI runs them on GitHub's macOS runners (`tests/install/macos.test.sh`), so the logic is tested, but not against a real herdr-app. Keep them close to the Windows flow, in bash 3.2-compatible bash. Fixes from macOS users come in by PR.
+- **No person has run the macOS scripts on a Mac yet.** Their test (`tests/install/macos.test.sh`) passed on GitHub's macOS runners on 2026-12-20, but CI no longer runs it, so later changes are untested until someone with a Mac runs `npm run test:install`. If you change them without a Mac, say so in the PR. Keep them close to the Windows flow, in bash 3.2-compatible bash. Fixes from macOS users come in by PR.
 
 ## Language
 
@@ -100,7 +100,7 @@ Every PR runs `.github/workflows/ci.yml`. Run the same checks locally before you
 
 ```sh
 npm ci            # once, and after package.json changes
-npm run check     # everything below except the installer tests
+npm run check     # everything below except test:install
 ```
 
 | CI job | Local command | What it checks |
@@ -111,14 +111,13 @@ npm run check     # everything below except the installer tests
 | `secrets` | `npm run check:secrets` | gitleaks finds no secrets in any commit, or in files not yet committed. Run it **before you push**: the repo is public, so CI is too late |
 | `lint` | `npm run lint` | ESLint (correctness, not style); `typecheck` against herdr-app's published API; markdownlint |
 | `test-js` | `npm test` | Unit tests of the mods' logic (`tests/js/<id>/`), with herdr's runtime modules stubbed (`tests/stubs/`), and of the gates (`tests/checks/`) |
-| `install-windows` | `powershell -ExecutionPolicy Bypass -File tests\install\windows.test.ps1` | PSScriptAnalyzer, then the installer in a throwaway profile, in PowerShell 5.1 and 7 |
-| `install-macos` | `bash tests/install/macos.test.sh` (macOS only) | The installer in a throwaway HOME |
+| none, local only | `npm run test:install` | The installer for the computer you're on, in a throwaway home. On Windows: PowerShell 5.1, plus PowerShell 7 and PSScriptAnalyzer if they're installed. **Run it before a PR that changes `scripts/windows/`, `scripts/macos/`, `tests/install/` or `layouts/`** |
 
 - **Typecheck:** `tests/herdr-api.version` pins the herdr-app tag whose typings (`api/released/*.d.ts`) the mods are checked against. When herdr-app updates, bump that tag and update `tests/herdr-builtin-mods.txt` (herdr-app's `defaults/mods` at the tag) in the same PR, then fix what breaks. `tests/typecheck-baseline.txt` lists known, harmless errors in inherited code. A new error fails the check. After you fix one, run `node tests/tools/typecheck.mjs --update`. Never add an error to the baseline to make it pass.
 - **New files at the top of the repo** fail `repo-layout` until someone decides. A tool's cache or output goes in `.gitignore`; something the project needs goes in `tests/checks/layout-allow.txt` and the map above.
 - **Secrets:** if one is found and it was ever pushed, tell the user to revoke it first: deleting it from the code doesn't take it back. If it was never pushed, take it out of the files, and out of any local commit, before pushing. Never add to `.gitleaksignore` without the user's agreement.
-- **Actions** are pinned by commit, with the version in a comment. Dependabot updates both. Two versions are updated by hand: gitleaks in `tests/gitleaks.json`, with its checksums, and Claude Code in `supervisor.yml`.
-- **Supervisor:** `supervisor.yml` comments on PRs from this repo's own branches (not drafts, forks or Dependabot). It reports and never blocks or commits. It needs the repo secret `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token`; without it, it skips.
+- **Actions** are pinned by commit, with the version in a comment. Dependabot updates both. Dependabot doesn't cover gitleaks: update `tests/gitleaks.json` by hand, version and checksums.
+- **The supervisor runs locally only**, in your own Claude Code session, so it needs no token. No script in CI replaces it.
 - **Unit tests:** add tests for logic you change in a mod. If a mod imports a new name from `herdr`, `gpui-kit` or `gpui-base`, add it to the stubs.
 - The installer tests never touch the real `~/.config/herdr-app` and never talk to a running herdr-app.
 

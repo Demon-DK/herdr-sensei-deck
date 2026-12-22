@@ -75,7 +75,7 @@ layouts/   Sensei.json (the layout) and Sensei.keys.json (its keys)
 mods/      one folder per mod
 docs/      each mod's docs, images, credits and licenses; gates/ (the repo's rules); windows-install.md
 scripts/   windows/ and macos/ installers; dev/ (the new-mod scaffold)
-tests/     the checks every PR runs (see AGENTS.md, "Checks")
+tests/     the checks every PR runs, and the installer tests you run locally (see AGENTS.md, "Checks")
 journal/   the development log
 ```
 

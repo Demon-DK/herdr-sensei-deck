@@ -86,7 +86,7 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### Open TODOs
 
 - [x] Push and open the first PR, so the jobs run on GitHub. The macOS test, shellcheck, PSScriptAnalyzer and pwsh 7 have only run there.
-- [x] After that, make the six jobs required checks in branch protection for `main` (repo settings). Done for four of them; the two installer jobs are in the 2026-12-22 TODOs.
+- [x] After that, make the six jobs required checks in branch protection for `main` (repo settings). Done for the four that matter; the two installer jobs were later removed from CI.
 - [ ] Upstream drift check against herdr-app/herdr-core: skipped for now, by the user's choice. When herdr-app updates, bump `tests/herdr-api.version` and the built-in mods list by hand.
 - [ ] Work down `tests/typecheck-baseline.txt` with JSDoc where it helps.
 
@@ -97,7 +97,7 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### What changed
 
 - `npm run check:gates` (`tests/checks/gates.mjs`, CI job `gates`): every mod has docs, a RECIPE, tests and table rows, and a mod's docs, tests and the journal change with its code. A waiver with a reason in a commit message is the way out. Every rule, and what enforces it, is in [docs/gates/](../docs/gates/README.md).
-- `sd-project-conventions-supervisor` (`.claude/agents/`, on Sonnet) judges what scripts can't: whether docs, tests and waivers are right. Locally it fixes docs and tests. On PRs, `supervisor.yml` posts its report as a comment.
+- `sd-project-conventions-supervisor` (`.claude/agents/`, on Sonnet) judges what scripts can't: whether docs, tests and waivers are right, and fixes docs and tests. It runs locally, in the agent's own session.
 - Claude Code: a Stop hook sends the agent back once when uncommitted mod work fails a gate or an unexpected file appears, and shared settings allow the check commands.
 - `npm run new:mod` and `/sd-new-mod` create a mod with its docs and first test.
 - `repo-layout` gate: anything new at the top of the repo fails until it's ignored or listed in `tests/checks/layout-allow.txt`. Also catches nested dot folders and files over 1 MB.
@@ -112,15 +112,15 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 
 ### Decisions
 
-- Scripts block; the supervisor only advises, because a model's verdict can vary. In CI it can't write to the repo: the model has no shell and no GitHub token.
+- Scripts block; the supervisor only advises, because a model's verdict can vary.
+- The supervisor doesn't run in CI. A workflow that commented on PRs was built and removed, by the user's choice: it needed a long-lived Claude token as a repo secret, and the local run does the same review and can fix what it finds.
+- The installer tests left CI, by the user's choice: GitHub had no free macOS runner for 15 minutes on the first PR, and installer problems are best fixed by whoever hits them. `npm run test:install` runs them locally. Nobody working on the deck has a Mac, so changes to the macOS installer are now only shellchecked.
 - No releases for now, by the user's choice: the installers keep following `main`.
 - The design and its alternatives are in [docs/superpowers/specs/](../docs/superpowers/specs/2026-12-22-project-gates-design.md).
 - In a trial, a change of the quiet-space limit with three false "refactor" waivers passed the gates, and the supervisor caught all three and the stale text.
 
 ### Open TODOs
 
-- [ ] Add the secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`), so the supervisor runs on PRs. It hasn't run on GitHub yet.
-- [ ] In the ruleset for `main`, require the `gates` and `secrets` jobs and the two installer jobs.
-- [ ] Check that CodeQL is on: the ruleset requires its results.
+- [ ] In the ruleset for `main`, require the `gates` and `secrets` jobs.
+- [x] Check that CodeQL is on: the ruleset requires its results. It was off; its default setup is on since 2026-12-22, and the first scan of `main` had no alerts.
 - [ ] Unit tests for `spaces.js`, `main.js` and `folder-views.js` in `agents-spaces`: they have none of their own.
-- [ ] Once the supervisor has proved reliable on PRs, decide whether its verdict should block.

@@ -10,6 +10,8 @@
 
 **Spec:** [2026-12-22-project-gates-design.md](../specs/2026-12-22-project-gates-design.md)
 
+> **Changed since:** `supervisor.yml` was built, then removed: the supervisor runs only locally.
+
 ## Global constraints
 
 - Everything is in English; `npm run check` passes at the end of every task.

@@ -23,11 +23,14 @@ These block a PR once their CI job is a required check in the ruleset for `main`
 | No secrets, in any commit or in files not yet committed | `check:secrets` (gitleaks) | `secrets` | `.gitleaksignore`, only for a false alarm the user has confirmed |
 | Code is correct, matches herdr-app's API, and Markdown is well formed | `lint` | `lint` | `tests/typecheck-baseline.txt`, inherited errors only |
 | Unit tests pass | `npm test` | `test-js` | none |
-| The installers work | `tests/install/` | `install-windows`, `install-macos` | none |
+
+## Run locally, not in CI
+
+The installers work: `npm run test:install`, before a PR that changes `scripts/windows/`, `scripts/macos/`, `tests/install/` or `layouts/`. It tests only the system it runs on, so say in the PR which one that was. The supervisor runs it too.
 
 ## Relies on judgment
 
-No script can check these. The [conventions supervisor](../../.claude/agents/sd-project-conventions-supervisor.md) does, locally before work is finished and as a comment on PRs from this repo's own branches (not drafts, forks or Dependabot). Its comment doesn't block.
+No script can check these. The [conventions supervisor](../../.claude/agents/sd-project-conventions-supervisor.md) does, locally, before work is finished and before a push. It doesn't run in CI, so nothing blocks a PR that skipped it.
 
 - The RECIPE and README describe what the mod does **now**, not only that they were edited.
 - Tests exercise the behaviour that changed.

@@ -9,6 +9,7 @@
       "Bash(npm run check:secrets)",
       "Bash(npm run lint)",
       "Bash(npm run typecheck)",
+      "Bash(npm run test:install)",
       "Bash(npm test)",
       "PowerShell(npm run check)",
       "PowerShell(npm run check:english)",
@@ -17,6 +18,7 @@
       "PowerShell(npm run check:secrets)",
       "PowerShell(npm run lint)",
       "PowerShell(npm run typecheck)",
+      "PowerShell(npm run test:install)",
       "PowerShell(npm test)"
     ]
   },

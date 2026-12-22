@@ -40,7 +40,7 @@ function main() {
     decision: "block",
     reason: `The deck's gates fail for the uncommitted work:\n${problems.join("\n")}\n\n`
       + "If the work is still in progress, or you didn't make these changes, say so and stop. "
-      + "If it's finished, run the sd-project-conventions-supervisor subagent in local mode to bring docs, tests, the journal and .gitignore up to date. "
+      + "If it's finished, run the sd-project-conventions-supervisor subagent to bring docs, tests, the journal and .gitignore up to date. "
       + "If one of them really needs no change, tell the user the waiver line for the commit message. See docs/gates/README.md.",
   });
 }

@@ -1,5 +1,7 @@
 # Self-controlling project: gates and a conventions supervisor
 
+> **Changed since:** the supervisor runs only locally, so section 3, its CI mode and the `CLAUDE_CODE_OAUTH_TOKEN` steps no longer apply. The installer tests also left CI. The reasons are in the journal, 2026-12-22.
+
 ## Context
 
 More mods are coming. The user wants the repo to keep code, docs and tests in step by itself, whichever agent works in it. Today that rests on prose in `AGENTS.md`, which nothing enforces:
@@ -112,7 +114,7 @@ Nothing is committed or pushed until the user asks.
 ### Steps only the user can do
 
 - Run `claude setup-token` and save the result as the repo secret `CLAUDE_CODE_OAUTH_TOKEN`.
-- In the `main` ruleset, add the `gates` job and both installer jobs as required checks, after `gates` has run once.
+- In the `main` ruleset, add the `gates` job as a required check, after it has run once. (Changed later: the installer tests left CI and run locally.)
 - Check that CodeQL is turned on. The ruleset requires its results and I couldn't read that setting (403). If it's off, the next PR may not be mergeable.
 
 ## Verification

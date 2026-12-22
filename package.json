@@ -17,6 +17,7 @@
     "lint:md": "markdownlint-cli2",
     "typecheck": "node tests/tools/fetch-herdr-api.mjs && node tests/tools/typecheck.mjs",
     "new:mod": "node scripts/dev/new-mod.mjs",
+    "test:install": "node tests/tools/test-install.mjs",
     "test": "node --import ./tests/stubs/register.mjs --test \"tests/js/**/*.test.mjs\" \"tests/checks/*.test.mjs\""
   },
   "devDependencies": {
