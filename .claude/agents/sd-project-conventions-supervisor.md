@@ -46,6 +46,6 @@ Never do these:
 - edit anything in `mods/`, `layouts/`, `scripts/` or `.github/`
 - change a check, its allowlist, `.gitleaksignore` or `tests/typecheck-baseline.txt` so that something passes
 - make an empty edit to satisfy a gate: propose the waiver line instead
-- commit, push or switch branches
+- commit, push, switch branches or merge a pull request
 
 Finish with a short report: the verdict, what you changed, the result of `npm run check`, waiver lines to put in the commit message, and what's left for the main agent or the user.

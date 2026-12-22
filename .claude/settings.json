@@ -23,13 +23,30 @@
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/no-merge.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/gates-stop.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/gates-stop.mjs"
+            ],
             "timeout": 60
           }
         ]

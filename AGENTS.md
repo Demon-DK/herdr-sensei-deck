@@ -33,7 +33,7 @@ tests/               checks/ (English, repo hygiene, gates), js/<id>/ (a mod's u
 .github/workflows/   ci.yml: the checks every PR runs
 .claude/agents/      sd-project-conventions-supervisor: judges what the checks can't
 .claude/skills/      Claude Code skills for this repo (/sd-docs-translate, /sd-new-mod)
-.claude/hooks/       gates-stop.mjs: sends Claude Code back once when a gate fails
+.claude/hooks/       gates-stop.mjs: sends Claude Code back once when a gate fails; no-merge.mjs: refuses to merge a PR
 package.json         dev tooling only (eslint, typescript, markdownlint): the mods don't use Node
 journal/             YYYY-journal.md: the running log (see Journaling)
 temp/, tmp/          ignored scratch space; never commit them
@@ -124,6 +124,7 @@ npm run check     # everything below except test:install
 ## Git
 
 - Remote: `Demon-DK/herdr-sensei-deck`. Branch off `main` and open a PR to `main` on that repo. Never push to anyone else's repo.
+- **Agents never merge a pull request, even when asked.** The user merges, by hand, in GitHub's UI. That includes auto-merge, the API and asking a bot to do it. Finish with the PR's link and the state of its checks, and don't offer to merge. In Claude Code a hook refuses the commands; don't work around it.
 - Commit or push only when the user asks.
 - Never commit `temp/`, `tmp/`, secrets, or generated mod typings.
 
