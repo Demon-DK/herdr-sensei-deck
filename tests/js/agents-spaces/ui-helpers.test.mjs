@@ -1,11 +1,11 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { reset, shared } from "herdr";
-import { isImage } from "../../mods/agents-spaces/icons.js";
-import { formatShortcut } from "../../mods/agents-spaces/menus.js";
-import { findNode, expanded } from "../../mods/agents-spaces/sidebar.js";
-import { cycleFilter } from "../../mods/agents-spaces/machine-filter.js";
-import { FILTER } from "../../mods/agents-spaces/folders.js";
+import { isImage } from "../../../mods/agents-spaces/icons.js";
+import { formatShortcut } from "../../../mods/agents-spaces/menus.js";
+import { findNode, expanded } from "../../../mods/agents-spaces/sidebar.js";
+import { cycleFilter } from "../../../mods/agents-spaces/machine-filter.js";
+import { FILTER } from "../../../mods/agents-spaces/folders.js";
 
 beforeEach(reset);
 

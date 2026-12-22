@@ -1,7 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { reset, shared, setShared } from "herdr";
-import { age, programTab, keepChanges, CHANGED } from "../../mods/agents-spaces/agents.js";
+import { age, programTab, keepChanges, CHANGED } from "../../../mods/agents-spaces/agents.js";
 
 beforeEach(reset);
 

@@ -1,6 +1,6 @@
 // Lets Node import the mods: herdr-app's runtime modules ("herdr", "gpui-kit", "gpui-base") are
 // mapped to the stubs in this folder, and the runtime's globals get stand-ins.
-// Used as: node --import ./tests/stubs/register.mjs --test tests/js/
+// Used as: node --import ./tests/stubs/register.mjs --test "tests/js/**/*.test.mjs" (npm test)
 
 import * as nodeModule from "node:module";
 

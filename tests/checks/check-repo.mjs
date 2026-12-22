@@ -73,6 +73,14 @@ for (const path of files.filter((f) => /^(journal|docs)\//.test(f) && isText(f))
   });
 }
 
+// Workflows use actions by commit: a tag can be moved to other code. Dependabot updates the hashes
+// and the version comments after them.
+for (const path of files.filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f))) {
+  for (const [, action] of (readText(path) ?? "").matchAll(/^\s*(?:-\s+)?uses:\s*["']?([^\s"'#]+)/gm)) {
+    if (!action.startsWith("./") && !/@[0-9a-f]{40}$/.test(action)) bad(path, `${action} isn't pinned to a commit: write owner/action@<40-character sha> # <version>`);
+  }
+}
+
 // Nothing scratch or generated.
 for (const path of files) {
   if (/^(temp|tmp)\//i.test(path)) bad(path, "scratch folders are never committed");

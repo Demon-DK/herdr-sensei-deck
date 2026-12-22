@@ -1,4 +1,5 @@
 # Checks every PR (and main) runs. The same commands run locally: see AGENTS.md, "Checks".
+# The installer tests are not here: they run locally, with `npm run test:install`.
 # Job names are stable so they can be required in branch protection.
 name: ci
 
@@ -23,8 +24,8 @@ jobs:
     name: docs-gate (English only)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: node tests/checks/check-english.mjs
@@ -33,25 +34,49 @@ jobs:
     name: repo hygiene and shell scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: node tests/checks/check-repo.mjs
       - name: shellcheck
         run: shellcheck scripts/macos/*.sh tests/install/*.sh mods/*/fetch-icon
 
+  gates:
+    name: gates (docs, tests and journal follow the code)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the gates compare the branch with its base and read its commit messages
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node tests/checks/check-gates.mjs
+
+  secrets:
+    name: secrets (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history: a secret deleted later is still public
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node tests/checks/check-secrets.mjs
+
   lint:
     name: lint (eslint, typecheck, markdown)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/herdr-api
           key: herdr-api-${{ hashFiles('tests/herdr-api.version') }}
@@ -63,36 +88,10 @@ jobs:
     name: JS unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
       - run: npm test
-
-  install-windows:
-    name: installer on Windows
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: PSScriptAnalyzer
-        shell: pwsh
-        run: |
-          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
-          $found = 'scripts/windows', 'tests/install' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error, Warning }
-          $found | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
-          if ($found | Where-Object Severity -eq 'Error') { exit 1 }
-      - name: Windows PowerShell 5.1
-        shell: powershell
-        run: ./tests/install/windows.test.ps1
-      - name: PowerShell 7
-        shell: pwsh
-        run: ./tests/install/windows.test.ps1
-
-  install-macos:
-    name: installer on macOS
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: bash tests/install/macos.test.sh

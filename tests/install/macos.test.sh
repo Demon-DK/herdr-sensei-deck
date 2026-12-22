@@ -5,7 +5,7 @@
 # Integration test for scripts/macos/install.sh, in a throwaway HOME (the twin of
 # tests/install/windows.test.ps1). It seeds a fake herdr-app home (a foreign symlink, a layout that
 # needs it, a keys.json) and runs the installer the way a user would. herdr-app is kept off PATH,
-# and the real ~/.config/herdr-app is never touched. Needs jq (on GitHub's macOS runners).
+# and the real ~/.config/herdr-app is never touched. Needs jq (brew install jq).
 #
 #   bash tests/install/macos.test.sh
 
