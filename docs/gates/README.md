@@ -24,6 +24,10 @@ These block a PR once their CI job is a required check in the ruleset for `main`
 | Code is correct, matches herdr-app's API, and Markdown is well formed | `lint` | `lint` | `tests/typecheck-baseline.txt`, inherited errors only |
 | Unit tests pass | `npm test` | `test-js` | none |
 
+## Enforced in Claude Code only
+
+Only the user merges pull requests, by hand in GitHub's UI. The hook `.claude/hooks/no-merge.mjs` refuses an agent's merge commands. For other agents it's a rule in `AGENTS.md`: GitHub can't tell an agent from the user when both use the same account.
+
 ## Run locally, not in CI
 
 The installers work: `npm run test:install`, before a PR that changes `scripts/windows/`, `scripts/macos/`, `tests/install/` or `layouts/`. It tests only the system it runs on, so say in the PR which one that was. The supervisor runs it too.

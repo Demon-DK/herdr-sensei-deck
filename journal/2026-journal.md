@@ -124,3 +124,20 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 - [x] In the ruleset for `main`, require the `gates` and `secrets` jobs. Done on 2026-12-22, after PR #2 was merged.
 - [x] Check that CodeQL is on: the ruleset requires its results. It was off; its default setup is on since 2026-12-22, and the first scan of `main` had no alerts.
 - [ ] Unit tests for `spaces.js`, `main.js` and `folder-views.js` in `agents-spaces`: they have none of their own.
+
+## 2026-12-22 - Agents never merge pull requests
+
+**Agent:** Claude Code (Claude Opus 5.6)
+
+### What changed
+
+- `AGENTS.md` ("Git"): only the user merges PRs, by hand in GitHub's UI, even if they ask an agent to do it.
+- `.claude/hooks/no-merge.mjs` refuses merge commands in Claude Code: `gh`, the REST and GraphQL APIs, auto-merge, Dependabot comments and MCP tools.
+
+### Why
+
+- The user asked for it. A merge to `main` reaches everyone who installs the deck, so it stays a person's decision.
+
+### Open TODOs
+
+- [ ] The hook covers Claude Code only. A lock that holds for every agent needs a separate GitHub account for agents, and a required approval from the owner.
