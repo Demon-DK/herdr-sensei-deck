@@ -158,3 +158,20 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### Open TODOs
 
 - [x] Look at it in herdr-app after a restart: click between tabs, fold and unfold them. The user confirmed it on 2026-12-28.
+
+## 2026-12-28 - New spaces are called `shell`
+
+**Agent:** Claude Code (Claude Opus 5.6)
+
+### What changed
+
+- `agents-spaces`: every + in the sidebar makes its space with the name `shell` (`NEW_SPACE` in `folders.js`), which stays until someone renames it. Herdr's own ways to make a space keep the automatic name.
+- First tests for `newSpaceIn`.
+
+### Why
+
+- The user asked for it: Herdr names a new space after its repo or folder, which under a sidebar folder often repeats the folder's name.
+
+### Open TODOs
+
+- [x] Look at it in herdr-app after a restart: a folder's, a machine's and the header's +, then a `cd` and a rename. The user tested it and confirmed it on 2026-12-28.

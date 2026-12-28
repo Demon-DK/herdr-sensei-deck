@@ -1,7 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { reset, stub, calls, shared } from "herdr";
-import { rule, folderOf, lastPart, indent, hostOf, refreshFolders, MOD } from "../../../mods/agents-spaces/folders.js";
+import { reset, stub, calls, shared, setShared } from "herdr";
+import { rule, folderOf, lastPart, indent, hostOf, refreshFolders, newSpaceIn, MOD } from "../../../mods/agents-spaces/folders.js";
 
 beforeEach(reset);
 
@@ -83,4 +83,18 @@ test("refreshFolders reads the new file, else the one space-folders wrote", asyn
   const script = calls.find((c) => c.name === "exec").args[1][1];
   assert.match(script, /cat ~\/\.config\/herdr-agents-spaces\.json 2>\/dev\/null \|\| cat ~\/\.config\/herdr-space-folders\.json/);
   assert.deepEqual(shared(MOD)[""].list, [{ id: "a" }]);
+});
+
+const spaceNew = () => calls.filter((c) => c.name === "run").map((c) => c.args);
+
+test("newSpaceIn: a folder's + makes a space named shell, in the start folder on this computer", async () => {
+  setShared(MOD, { "": { list: [{ id: "a", name: "deck", path: "/w/deck" }], of: {} } });
+  await newSpaceIn(null, "a");
+  assert.deepEqual(spaceNew(), [["space.new", { name: "shell", machine: "", folder: "/w/deck" }]]);
+});
+
+test("newSpaceIn: a machine's + makes one named shell there; the header's leaves the machine to Herdr", async () => {
+  await newSpaceIn("vm", null);
+  await newSpaceIn(undefined, null);
+  assert.deepEqual(spaceNew(), [["space.new", { name: "shell", machine: "vm" }], ["space.new", { name: "shell" }]]);
 });
