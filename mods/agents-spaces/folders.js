@@ -102,6 +102,10 @@ async function expand(machine, path) {
   return homes[key(machine)] + path.slice(1);
 }
 
+// What a space made with a + is called until someone renames it: it opens on a shell. Unnamed, Herdr
+// calls it after its repo or folder, which in a sidebar folder often only repeats that folder's name.
+const NEW_SPACE = "shell";
+
 // A new space for a folder, in its start folder; with no folder (id null), one in none, whichever
 // space is in front. Herdr names no id back, so the list gives the first space that appears (on
 // that machine, for a folder) its place (see SpaceList.adopt). machine null is this computer and
@@ -111,7 +115,7 @@ export async function newSpaceIn(machine, id) {
   setShared("agents-spaces.new", { machine, id, before: spaces().map((s) => s.id), until: Date.now() + 60000 });
   const path = id && folders(machine).list.find((f) => f.id === id)?.path;
   const folder = path ? await expand(machine, path).catch(() => null) : null;
-  run("space.new", { ...(machine === undefined ? {} : { machine: machine ?? "" }), ...(folder ? { folder } : {}) });
+  run("space.new", { name: NEW_SPACE, ...(machine === undefined ? {} : { machine: machine ?? "" }), ...(folder ? { folder } : {}) });
 }
 
 // A rule of "Collect spaces from" takes a folder and everything in it. "~" is any home, "*" any
