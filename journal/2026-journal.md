@@ -141,3 +141,20 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### Open TODOs
 
 - [ ] The hook covers Claude Code only. A lock that holds for every agent needs a separate GitHub account for agents, and a required approval from the owner.
+
+## 2026-12-28 - Highlight the session in front, not its space
+
+**Agent:** Claude Code (Claude Opus 5.6)
+
+### What changed
+
+- `agents-spaces`: when the tab in front is listed under its space, its row has the highlight instead of the space's (`frontTab` in `spaces.js`), and the list scrolls to it. The space keeps the highlight with one tab, with its tabs folded away, and in the rail.
+- First tests for `spaces.js` (`tests/js/agents-spaces/spaces.test.mjs`); they cover `frontTab` and which row the list scrolls to.
+
+### Why
+
+- The user asked for it: the highlight should show where you are.
+
+### Open TODOs
+
+- [x] Look at it in herdr-app after a restart: click between tabs, fold and unfold them. The user confirmed it on 2026-12-28.
