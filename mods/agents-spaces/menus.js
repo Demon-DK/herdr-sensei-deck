@@ -1,7 +1,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { closeOverlay, exec, keys, machines, openOverlay, panes, props, run, setShared, shared, spaces, window } from "herdr";
-import { coreMachines, DEFAULT_COLOR, PALETTE, markFill, place } from "./spaces.js";
+import { closeOverlay, keys, machines, props, run, setShared, shared, spaces, window } from "herdr";
+import { coreMachines, DEFAULT_COLOR, PALETTE, markFill } from "./spaces.js";
 
 export function formatShortcut(keys, mac) {
   const labels = mac
@@ -61,28 +61,10 @@ export class SidebarMenu {
     this.colors = false;
     this.focus = cx.focus_handle();
     this.focus.focus();
-    if (options.menu !== "space") {
-      this.scroll = ScrollHandle.new();
-      cx.spawn(async cx => {
-        try { this.coreMachines = await coreMachines(); cx.notify(); } catch {}
-      });
-      return;
-    }
-    const space = spaces().find(s => s.id === options.space);
-    const cwd = space && place(space, panes());
-    if (!cwd) return;
+    if (options.menu === "space") return;
+    this.scroll = ScrollHandle.new();
     cx.spawn(async cx => {
-      try {
-        const on = space.machine;
-        const [top, common] = await Promise.all([
-          exec("git", ["rev-parse", "--path-format=absolute", "--show-toplevel"], { cwd, on }),
-          exec("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd, on }),
-        ]);
-        if (top.code === 0 && common.code === 0) {
-          this.git = common.stdout.replace(/\n$/, "") === `${top.stdout.replace(/\n$/, "")}/.git` ? "main" : "linked";
-          cx.notify();
-        }
-      } catch {}
+      try { this.coreMachines = await coreMachines(); cx.notify(); } catch {}
     });
   }
 
@@ -108,6 +90,7 @@ export class SidebarMenu {
     ];
   }
 
+  // Herdr's menu also has worktree items for a space in a git repo; this one leaves them out.
   spaceItems() {
     const { space: id } = this.options;
     const command = (label, icon, name) => ({ label, icon, hint: formatShortcut(keys().find(b => b.section === "global"
@@ -115,16 +98,8 @@ export class SidebarMenu {
       closeOverlay(props().overlay);
       run(name, { id });
     } });
-    const worktree = (label, action) => ({ label, icon: "git-branch", action: () => {
-      closeOverlay(props().overlay);
-      openOverlay({ mod: "worktree", kind: "dialog",
-        ...(action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }),
-        props: { space: id, action } });
-    } });
     return [
       command("Rename", "square-pen", "space.rename"),
-      ...(this.git ? [worktree("New worktree", "new"), worktree("Open worktree", "open")] : []),
-      ...(this.git === "linked" ? [worktree("Remove worktree", "remove")] : []),
       { label: "Color", icon: "circle-check", action: () => { this.colors = !this.colors; this.colorAt = -1; } },
       { ...command("Close", "x", "space.close"), separated: true },
     ];

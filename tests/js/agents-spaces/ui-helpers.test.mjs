@@ -1,8 +1,8 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { reset, shared } from "herdr";
+import { calls, reset, shared, stub } from "herdr";
 import { isImage } from "../../../mods/agents-spaces/icons.js";
-import { formatShortcut } from "../../../mods/agents-spaces/menus.js";
+import { SidebarMenu, formatShortcut } from "../../../mods/agents-spaces/menus.js";
 import { findNode, expanded } from "../../../mods/agents-spaces/sidebar.js";
 import { cycleFilter } from "../../../mods/agents-spaces/machine-filter.js";
 import { FILTER } from "../../../mods/agents-spaces/folders.js";
@@ -35,4 +35,16 @@ test("cycleFilter: all machines, this computer, then each machine, then round ag
   const seen = [];
   for (let i = 0; i < 4; i++) { cycleFilter(["vm-b", "vm-a", "vm-a"]); seen.push(shared(FILTER)); }
   assert.deepEqual(seen, ["", "vm-a", "vm-b", null]);
+});
+
+test("SidebarMenu: a space in a worktree gets Rename, Color and Close, and git isn't run", async () => {
+  stub.spaces = () => [{ id: "s", folder: "/repo/tree", tabs: [] }];
+  stub.exec = async (_cmd, args) => ({ code: 0, stdout: args.includes("--show-toplevel") ? "/repo/tree\n" : "/repo/.git\n", stderr: "" });
+  const spawned = [];
+  const cx = { focus_handle: () => ({ focus() {} }), notify() {}, spawn: (f) => spawned.push(f(cx)) };
+  const menu = new SidebarMenu({ menu: "space", space: "s" }, cx);
+  await Promise.all(spawned);
+  assert.deepEqual(menu.spaceItems().map((i) => i.label), ["Rename", "Color", "Close"]);
+  assert.equal(spawned.length, 0);
+  assert.ok(!calls.some((c) => c.name === "exec"));
 });
