@@ -25,7 +25,7 @@ It's one mod of the [Sensei deck](../../README.md). The `Sensei` layout uses it 
 - **One machine at a time.** The server button next to the folder button shows just one machine: this computer or another, with the machines under it. Those are the VMs it reaches through `hc-mirror-machines hop`, an ssh jump host, or its own libvirt network. The Agents list follows it, and the Spaces heading says which machine it shows. **All machines** shows everything again. The `agents-spaces.machines` command steps through the choices, for a key of your own.
 - **Keys that follow the list.** Alt up and down (and Herdr's other next/previous space keys) go to the space above or below in the list as it shows, folders and all, past folded folders. Close the space you're in and you land on the one above it in the list.
 - **The same everywhere.** Folders are saved in the home of the machine the spaces run on (`~/.config/herdr-agents-spaces.json`), so every screen that connects to that machine shows the same folders.
-- **Everything Herdr's sidebar already does.** It's Herdr's own sidebar with folders added: worktrees under their repo, ahead/behind, a group per machine, colors, the right-click menus, and the Agents list, with rows as tall as the spaces' and ages that survive a restart of Herdr.
+- **Everything Herdr's sidebar already does.** It's Herdr's own sidebar with folders added: worktrees under their repo, ahead/behind, a group per machine, colors, the right-click menus, and the Agents list, with rows as tall as the spaces' and ages that survive a restart of Herdr. Only the worktree items (New, Open and Remove worktree) are left out of a space's right-click menu.
 
 ![Editing a folder](images/edit.png)
 

@@ -175,3 +175,21 @@ The running log of decisions, fixes and next steps. Rules are in [AGENTS.md](../
 ### Open TODOs
 
 - [x] Look at it in herdr-app after a restart: a folder's, a machine's and the header's +, then a `cd` and a rename. The user tested it and confirmed it on 2026-12-28.
+
+## 2026-12-28 - No worktree items in a space's right-click menu
+
+**Agent:** Claude Code (Claude Opus 5.6)
+
+### What changed
+
+- `agents-spaces`: right-clicking a space shows Rename, Color and Close. New, Open and Remove worktree are gone, and so are the two `git` calls that decided whether to show them.
+- The right-click opened Herdr's own `sheet-side` menu, although the mod had a copy of it. It now opens the copy (`SidebarMenu` in `menus.js`).
+- Tests for both. The sidebar still reads git for branches, ahead/behind and worktrees under their checkout.
+
+### Why
+
+- The user asked for it: they don't want git items in that menu.
+
+### Open TODOs
+
+- [x] Look at it in herdr-app after a restart: right-click a space in a git repo, in a linked worktree and outside git; try Rename, a color and Close. The user tested it and confirmed it on 2026-12-28.

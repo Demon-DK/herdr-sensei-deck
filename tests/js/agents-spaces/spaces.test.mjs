@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { reset, stub } from "herdr";
+import { calls, reset, stub } from "herdr";
 import { frontTab, SpaceList } from "../../../mods/agents-spaces/spaces.js";
 
 beforeEach(reset);
@@ -39,4 +39,14 @@ test("activeAt: the list scrolls to the tab in front, or to its space when the t
   assert.equal(activeAt(true), 1);
   list.tabsFolded.add("s");
   assert.equal(activeAt(false), 1);
+});
+
+test("menu: a space's right-click opens this mod's menu, not Herdr's with its worktree items", () => {
+  const list = new SpaceList({ timer: { every() {} }, spawn() {}, notify() {} }, false);
+  calls.length = 0;
+  list.menu({ id: "s" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, "openOverlay");
+  assert.equal(calls[0].args[0].mod, "agents-spaces");
+  assert.deepEqual(calls[0].args[0].props, { menu: "space", space: "s" });
 });

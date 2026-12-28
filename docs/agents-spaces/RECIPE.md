@@ -22,6 +22,7 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 - **A machine's header** has its 14px icon and its name (11.5px) in `accent`, and from the name to its buttons a 1px line of `accent` at 40%. In the rail, the 13px icon has that line under it, 32px wide. Its + is in line with the folders' under it, and a connected machine has no dot: one that isn't says so in words. It keeps 12px above it (9 in the rail) when something is listed there; the first has none, nor does one right under its folder's row.
 - **A machine in a folder** (a folder on this computer whose rules take it in): the machine's header, indented to 26px like the folder's spaces and without a folder-plus, then its folders and spaces a step further in like under a folder, at 44px. It no longer has a group of its own below, and once every other machine is in a folder the "This computer" header goes too.
 - **While dragging**: a space over a folder gives the folder an `accent` border on `selected`; a dragged folder goes half transparent and a 2px `accent` line shows where it lands; a space dragged out of a folder shows a drop zone under the list.
+- **A space's menu** (right-click): Rename, Color (opens a row of swatches), Close. It's the same in and out of a git repo: Herdr's worktree items are left out, and opening it doesn't run git.
 - **A folder's menu** (right-click): seven color dots (the current one checked; an eighth for a color of its own), "New space here", "Edit folder…", "Delete folder".
 - **Edit folder**, a dialog: Name; Icon, with the saved icon beside it; Color, a `#rrggbb`, with a swatch and, when the folder has an icon, "From icon"; "Start new spaces in" with "Choose…" on this computer; "Collect spaces from" with a hint; Cancel and Save.
 - **Agents**: Herdr's Agents list with rows `ROW` tall, grouped Needs you, Done, Working, Idle, each with how long since the agent last changed state. An agent whose space is in a colored folder has its SVG icon in that color.
@@ -65,7 +66,7 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 - The Spaces and Agents parts are two copies of the mod with different props, so each has its own localStorage; what both need goes through shared state.
 - An overlay opened while its mod reloads can come up late or not at all.
 - Space ids are per machine: remote spaces show as `machine/id` here and are stored by their own id in that machine's file.
-- Herdr's right-click menu on a space can't be extended without cloning it, so there's no "Move to folder" there: drag instead.
+- A space's right-click menu is this mod's own copy (`SidebarMenu` in `menus.js`), opened with `mod: MOD`: opening `sheet-side` instead brings Herdr's back, with its worktree items. There's no "Move to folder" in it: drag instead.
 - Herdr's own `space.next` and `space.prev` go by the order it keeps the spaces in, which folders don't change, so they jump around the list: the keys have to name the mod's commands instead. Those reach only a copy that shows, so with the sidebar hidden they do nothing. The section is per layout: a layout of another name needs its own `layout:<name>` section.
 - A theme's `selected` is usually a veil (`#rrggbbaa`): mixing it as an opaque color makes it white.
 
@@ -76,6 +77,7 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 - Dragging a space onto a folder files it; dragging it out puts it back; dragging a folder reorders the folders.
 - A folder with a start folder opens its new spaces there, in the folder.
 - A space made with a folder's +, a machine's + or the Spaces header's + is called `shell`, also after a `cd`, until it's renamed; one made with `herdr-app do space.new` has its repo's or folder's name.
+- Right-clicking a space in a git repo, in a linked worktree or outside git shows Rename, Color and Close, and nothing more appears after a moment; all three work.
 - Closing the space in front (`space.close`) shows the space above it in the list.
 - `herdr-app do space.new` while a space in a folder is in front puts the new space right under it, in that folder; the list's + puts it in none.
 - A rule such as `herdr-*` collects the spaces working in matching folders.
