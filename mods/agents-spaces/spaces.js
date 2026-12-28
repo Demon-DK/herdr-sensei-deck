@@ -69,6 +69,10 @@ function tabLabel(tab, lead) {
 // A space's tabs show under it when it has more than one, those with an agent and those with only a
 // shell alike, so quitting an agent leaves its tab where it was. With one tab, the space says enough.
 const TABS_FROM = 2;
+// The tab whose row is highlighted instead of its space's: the one in front, when the space lists it
+// (`tabs`, see shownTabs) and they aren't folded away. null: the space's own row is where you are.
+export const frontTab = (w, tabs, folded) =>
+  w.active && !folded && tabs.length >= TABS_FROM ? tabs.find((c) => c.active)?.id ?? null : null;
 // A space where nothing happened for this long is quiet: its text goes grey, its icon keeps its color.
 // Not while an agent in it works or needs you.
 const STALE = 5 * 24 * 60 * 60 * 1000;
@@ -154,8 +158,9 @@ const over = (color, under) => /^#[0-9a-f]{8}$/i.test(color) ? between(under, co
 // A quiet space (STALE) falls away in the list: its name past dim, toward the sidebar itself, and
 // its mark faded, still in its color.
 const staleInk = t => between(t.dim, t.chrome, 0.3);
-// The space in front stands out: its row a step lighter than the theme's selection. A selection
-// that is a veil ("#rrggbbaa", Herdr's default) gets a thicker one; a solid one moves toward the text.
+// Where you are stands out, the space in front or its tab (see frontTab): that row is a step
+// lighter than the theme's selection. A selection that is a veil ("#rrggbbaa", Herdr's default)
+// gets a thicker one; a solid one moves toward the text.
 const ACTIVE_VEIL = 1.8;
 const ACTIVE_LIFT = 0.08;
 const activeFill = (t) => {
@@ -238,7 +243,9 @@ export class SpaceList {
     // Every space in the order the list draws them, shown or folded away, for the keys that step
     // through the list (see step).
     this.seen = [];
-    this.activeAt = -1; // the active space's place among the list's children (headers and rows), -1 when not drawn
+    // The highlighted row's place (the active space's, or its tab's) among the list's children
+    // (headers and rows), -1 when not drawn.
+    this.activeAt = -1;
     this.machines = [];
     this.machinesLoaded = false;
     try {
@@ -674,7 +681,7 @@ export class SpaceList {
     // An agent at work, or waiting for you, isn't quiet, however long ago it started.
     const busy = w => (w.tabs ?? []).some(c => c.status === "working" || c.status === "blocked");
     const stale = w => quiet && !w.active && !busy(w) && last.has(w.id) && now - last.get(w.id) >= STALE;
-    const ctx = { t, collapsed, sp, ms, ps, draw, stale, ages: this.tabAges(now), seen: [], fills: {} };
+    const ctx = { t, collapsed, sp, ms, ps, draw, stale, ages: this.tabAges(now), seen: [], fills: {}, frontRow: null };
     const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])]
       .filter(m => machineShown(m)).sort();
     const guests = remote.map(m => {
@@ -700,9 +707,10 @@ export class SpaceList {
     if (alone) this.orderAgents();
     // The colors spaces take from their folders, for the agents list; written only when they change.
     if (JSON.stringify(ctx.fills) !== JSON.stringify(shared(FILLS) ?? {})) setShared(FILLS, ctx.fills);
-    // Where the active space's row lands among the children this returns: the list scrolls by its
-    // direct children, and folders, machine headers, login notes and loading rows count too.
-    this.activeAt = active ? out.indexOf(active) : -1;
+    // Where the highlighted row (the active space's, or its tab's) lands among the children this
+    // returns: the list scrolls by its direct children, and folders, machine headers, login notes
+    // and loading rows count too.
+    this.activeAt = out.indexOf(ctx.frontRow ?? active);
     return out;
   }
 
@@ -740,7 +748,7 @@ export class SpaceList {
       if (r.color) ctx.fills[r.w.id] = markFill(ctx.t, r.color);
       if (away) return [];
       const withAgent = this.agentTabs(r.w, ctx.ps), tabs = ctx.collapsed ? [] : this.shownTabs(r.w, withAgent);
-      const row = { ...r, tabs, agentIds: new Set(withAgent.map(c => c.id)), agent: this.leadAgent(withAgent), time: tabs.length === 1 ? ctx.ages.get(tabs[0].id) : null, stale: ctx.stale(r.w) };
+      const row = { ...r, tabs, agentIds: new Set(withAgent.map(c => c.id)), agent: this.leadAgent(withAgent), time: tabs.length === 1 ? ctx.ages.get(tabs[0].id) : null, stale: ctx.stale(r.w), front: frontTab(r.w, tabs, this.tabsFolded.has(r.w.id)) };
       return [ctx.draw(row), ...(this.tabsFolded.has(r.w.id) ? [] : this.tabRows(row, ctx))];
     };
     const f = folders(machine), ps = panes();
@@ -857,17 +865,19 @@ export class SpaceList {
   // A space's tabs, under its name. One with an agent: a branch icon (the space's own mark is the robot), the
   // tab's name and its status, as in the agents list. Click shows the tab (and its space), right-click opens Herdr's menu for it.
   // One with only a shell: the shell icon its tab has, and no time or status.
-  tabRows({ w, tree, folder, nested, tabs, agentIds, stale }, { t, ps, ages }) {
+  // The one in front is highlighted, and its space isn't.
+  tabRows({ w, tree, folder, nested, tabs, agentIds, stale, front }, ctx) {
+    const { t, ps, ages } = ctx;
     if (tabs.length < TABS_FROM) return [];
     // Under the space's name: past its mark (15) and the gap after it (9); a worktree's further in.
     const left = indent(folder, nested) + 24 + (tree ? 22 : 0);
     return tabs.map((c) => {
       const lead = ps.find(p => p.tab === c.id && p.program?.agent) ?? ps.find(p => p.tab === c.id);
-      const agent = agentIds.has(c.id), on = w.active && c.active;
+      const agent = agentIds.has(c.id), on = c.id === front;
       const ink = on ? t.foreground : stale ? staleInk(t) : t.muted;
-      return h_flex().id(`space-tab-${c.id}`).h(ROW - 2).flex_none().pl(left).pr(8).gap(7).items_center().rounded(7)
-        .text_size(12).text_color(ink).when(on, el => el.font_medium())
-        .hover(s => s.bg(t.hover)).cursor_pointer()
+      const el = h_flex().id(`space-tab-${c.id}`).h(ROW - 2).flex_none().pl(left).pr(8).gap(7).items_center().rounded(7)
+        .text_size(12).text_color(ink).when(on, el => el.font_medium().bg(activeFill(t)))
+        .when(!on, el => el.hover(s => s.bg(t.hover))).cursor_pointer()
         .on_click(() => {
           if (!w.active) run("space.select", { id: w.id });
           if (!c.active || !w.active) run("tab.select", { id: c.id });
@@ -878,6 +888,8 @@ export class SpaceList {
         .when(agent && ages.has(c.id), el => el.child(ageText(t, ages.get(c.id))))
         // The agents list's mark: a ring when idle, a spinner while working, a dot when done, ! when it needs you.
         .when(agent, el => el.child(mark(t, asShown(c.status, stale), true)));
+      if (on) ctx.frontRow = el;
+      return el;
     });
   }
 
@@ -1032,8 +1044,9 @@ export class SpaceList {
       .when(g.behind > 0, (el) => el.child(div().flex_none().child(`\u2193${g.behind}`)));
   }
 
-  row({ w, i, g, tree, folder, nested, tabs, agentIds, agent, time, stale }, t, fill, fromIndex, sp) {
-    const on = w.active;
+  row({ w, i, g, tree, folder, nested, tabs, agentIds, agent, time, stale, front }, t, fill, fromIndex, sp) {
+    // With its tab highlighted under it, only its name says it's in front.
+    const on = w.active, filled = on && !front;
     const letters = lettersOn();
     // An emoji shown as the mark isn't repeated in the name.
     const emoji = letters || !agent ? EMOJI.exec(w.name)?.[0] : null;
@@ -1046,8 +1059,8 @@ export class SpaceList {
       .flex_none()
       .justify_center()
       .rounded(7)
-      .when(on, (el) => el.bg(activeFill(t)))
-      .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
+      .when(filled, (el) => el.bg(activeFill(t)))
+      .when(!filled, (el) => el.hover((s) => s.bg(t.hover)))
       .when(this.pressed === w.id && this.over !== w.id, (el) => el.opacity(0.5))
       .when(this.pressed !== null && this.over === w.id && this.pressed !== w.id, (el) => el.child(
         div().absolute().left(0).right(0).h(2).bg(t.accent)
